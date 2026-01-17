@@ -4,6 +4,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    id("com.microsoft.intune.mam")
 }
 
 /**
@@ -129,6 +130,7 @@ android {
 
 dependencies {
     implementation("com.microsoft.identity.client:msal:8.2.0")
+    implementation(files("libs/Microsoft.Intune.MAM.SDK.aar"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

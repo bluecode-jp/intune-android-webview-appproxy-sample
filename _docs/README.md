@@ -18,7 +18,10 @@
 ## Azure管理者の手順
 
 - [Entra ID アプリケーション設定](./a01-entra-id-app.md)
+- [Intuneアプリ保護ポリシーの適用](./a02-intune-app-protection-policy.md)
+- [AppProxy条件付きアクセス許可設定](./a03-proxy-ca-grant.md)
 
 ## 開発者の手順
 
 - [MSALインストール](./d01-msal.md)
+- [Intune App SDKインストール](./d02-intune-app-sdk.md)
