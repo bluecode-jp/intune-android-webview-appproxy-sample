@@ -1,0 +1,16 @@
+{
+  "client_id" : "{{CLIENT_ID}}",
+  "authorization_user_agent" : "DEFAULT",
+  "redirect_uri" : "{{REDIRECT_URI}}",
+  "authorities" : [
+    {
+      "type": "AAD",
+      "audience": {
+        "type": "AzureADMyOrg",
+        "tenant_id": "{{TENANT_ID}}"
+      }
+    }
+  ],
+  "account_mode": "SINGLE",
+  "broker_redirect_uri_registered": true
+}

@@ -1,0 +1,24 @@
+# 技術詳細
+
+## 連携する情報
+
+**開発者 → Azure管理者**
+
+- アプリケーションID
+- 署名ハッシュ
+
+**Azure管理者 → 開発者**
+
+- Entra ID アプリケーション
+  - テナントID
+  - クライアントID
+- App Proxy
+  - user_impersonationのスコープ
+
+## Azure管理者の手順
+
+- [Entra ID アプリケーション設定](./a01-entra-id-app.md)
+
+## 開発者の手順
+
+- [MSALインストール](./d01-msal.md)
