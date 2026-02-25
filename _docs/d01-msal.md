@@ -7,7 +7,6 @@
   - [Azure管理者と連携する情報](#azure管理者と連携する情報)
   - [local.properties の設定](#localproperties-の設定)
   - [設定値の読み込み](#設定値の読み込み)
-- [アプリケーション設定](#アプリケーション設定)
 - [MSAL設定ファイルの生成](#msal設定ファイルの生成)
   - [設定テンプレートファイルの作成](#設定テンプレートファイルの作成)
   - [ビルド時設定ファイル生成の実装](#ビルド時設定ファイル生成の実装)
@@ -88,12 +87,7 @@ node -p 'encodeURIComponent("WWKsWNmxHAoZi6dIqRlv0EEY+8s=")'
 プロジェクトルートの `local.properties` ファイルに以下の設定を追加します。
 
 ```properties:local.properties
-# アプリケーション設定
-application.id=[アプリケーションID]
-version.code=[バージョンコード]
-version.name=[バージョン名]
-
-# MSAL設定（Git管理対象外）
+# MSAL
 msal.tenant.id=[EntraIDアプリケーションのテナントID]
 msal.client.id=[EntraIDアプリケーションのクライアントID]
 msal.redirect.uri=msauth://[アプリケーションID]/[署名ハッシュ（URLエンコード形式）]
@@ -102,10 +96,6 @@ msal.redirect.path=/[署名ハッシュ]
 
 **設定例:**
 ```properties:local.properties
-application.id=com.eizaburo.intuneappproxywebviewsample202601
-version.code=1
-version.name=0.0.1
-
 msal.tenant.id=12345678-1234-1234-1234-123456789012
 msal.client.id=87654321-4321-4321-4321-210987654321
 msal.redirect.uri=msauth://com.example.myapp/WWKsWNmxHAoZi6dIqRlv0EEY%2B8s%3D
@@ -118,62 +108,13 @@ msal.redirect.path=/WWKsWNmxHAoZi6dIqRlv0EEY+8s=
 
 ```kotlin:app/build.gradle.kts
 /**
- * local.propertiesファイルを読み込む
- */
-val localProperties = Properties()
-val localPropertiesFile = rootProject.file("local.properties")
-if (localPropertiesFile.exists()) {
-    localProperties.load(FileInputStream(localPropertiesFile))
-}
-
-/**
- * 設定値を取得（優先順位は下記）
- * - 環境変数
- * - local.propertiesファイル
- * - Gradleプロジェクトプロパティ
- * - defaultValue
- */
-fun resolveConfigValue(key: String, defaultValue: String = ""): String {
-    System.getenv(key.uppercase().replace(".", "_"))?.let { return it }
-    localProperties.getProperty(key)?.let { return it }
-    project.findProperty(key)?.toString()?.let { return it }
-    return defaultValue
-}
-
-/**
  * 設定値
  */
-// App
-val configApplicationId = resolveConfigValue("application.id", "com.eizaburo.intuneappproxywebviewsample202601")
-val configVersionCode = resolveConfigValue("version.code", "1").toInt()
-val configVersionName = resolveConfigValue("version.name", "0.0.1")
-
 // MSAL
 val configMsalTenantId = resolveConfigValue("msal.tenant.id")
 val configMsalClientId = resolveConfigValue("msal.client.id")
 val configMsalRedirectUri = resolveConfigValue("msal.redirect.uri")
 val configMsalRedirectPath = resolveConfigValue("msal.redirect.path")
-```
-
-## アプリケーション設定
-
-`app/build.gradle.kts` の `android.defaultConfig` ブロックを改変して、ローカル設定値をセットします。
-
-```kotlin:app/build.gradle.kts
-android {
-    // ...
-
-    defaultConfig {
-        applicationId = configApplicationId
-        // ...
-        versionCode = configVersionCode
-        versionName = configVersionName
-
-        // ...
-    }
-
-    // ...
-}
 ```
 
 ## MSAL設定ファイルの生成

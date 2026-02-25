@@ -44,6 +44,13 @@ val configMsalClientId = resolveConfigValue("msal.client.id")
 val configMsalRedirectUri = resolveConfigValue("msal.redirect.uri")
 val configMsalRedirectPath = resolveConfigValue("msal.redirect.path")
 
+// Web
+val configWebUrl = resolveConfigValue("web.url")
+
+// App Proxy
+val configProxyOrigin = resolveConfigValue("proxy.origin")
+val configProxyScope = resolveConfigValue("proxy.scope")
+
 // Debug Key Store
 val configDebugStoreFile = resolveConfigValue("debug.store.file")
 val configDebugStorePassword = resolveConfigValue("debug.store.password")
@@ -56,7 +63,7 @@ android {
 
     defaultConfig {
         applicationId = configApplicationId
-        minSdk = 24
+        minSdk = 26
         targetSdk = 35
         versionCode = configVersionCode
         versionName = configVersionName
@@ -68,6 +75,17 @@ android {
          */
         manifestPlaceholders["msAuthHost"] = configApplicationId
         manifestPlaceholders["msAuthPath"] = configMsalRedirectPath
+
+        /**
+         * 定数をセット
+         */
+        buildConfigField("String", "WEB_URL", "\"${configWebUrl}\"")
+        buildConfigField("String", "PROXY_ORIGIN", "\"${configProxyOrigin}\"")
+        buildConfigField("String", "PROXY_SCOPE", "\"${configProxyScope}\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
