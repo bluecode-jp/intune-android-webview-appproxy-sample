@@ -9,6 +9,7 @@ import com.microsoft.identity.client.IAccount
 data class Account(
     val id: String,
     val username: String,
+    val name: String,
     val tenantId: String,
     val authority: String
 )
@@ -19,6 +20,7 @@ data class Account(
 fun IAccount.toAccount(): Account = Account(
     id,
     username,
+    claims?.get("name") as? String ?: username,
     tenantId,
     authority
 )
