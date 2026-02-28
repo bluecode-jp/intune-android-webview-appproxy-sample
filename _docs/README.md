@@ -26,4 +26,5 @@
 - [ローカル設定値を読み込む機能を実装](./d00-local-env.md)
 - [MSALインストール](./d01-msal.md)
 - [Intune App SDKインストール](./d02-intune-app-sdk.md)
+- [ログ機能を実装](./d03-log.md)
 - [認証機能を実装](./d04-auth.md)
