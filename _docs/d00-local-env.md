@@ -43,14 +43,14 @@ proxy.scope=[App Proxy user_impersonationのスコープ]
 
 **設定例:**
 ```properties:local.properties
-application.id=com.eizaburo.intuneappproxywebviewsample202601
+application.id=com.example.myapp
 version.code=1
 version.name=0.0.1
 
-web.url=https://sample.eizaburo.com
+web.url=https://sample.website.com
 
-proxy.origin=https://sample.eizaburo.com
-proxy.scope=https://sample.eizaburo.com/user_impersonation
+proxy.origin=https://sample.website.com
+proxy.scope=https://sample.website.com/user_impersonation
 ```
 
 ## 設定値を読み込む
