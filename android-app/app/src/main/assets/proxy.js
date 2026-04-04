@@ -51,10 +51,10 @@
   };
 
   /**
-   * 書き換え済みマークのヘッダー
+   * トークン付与済みマークのヘッダー名
    * - webView.shouldInterceptRequestとの重複実行を回避
    */
-  const tokenAddedHeaderKey = "x-proxy-token-added";
+  const tokenAddedHeaderKey = bridge.getTokenAddedHeaderKey();
 
   /*
    * fetch関数を改造

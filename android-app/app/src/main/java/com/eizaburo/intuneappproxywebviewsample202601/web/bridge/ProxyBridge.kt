@@ -24,7 +24,23 @@ class ProxyBridge (
          * 公開名
          */
         const val NAME = "AndroidProxyBridge"
+
+        /**
+         * assetファイルのパス
+         */
+        const val ASSET_PATH = "proxy.js"
+
+        /**
+         * トークン付与済みマークのヘッダー名
+         */
+        const val TOKEN_ADDED_HEADER_KEY = "x-proxy-token-added"
     }
+
+    /**
+     * トークン付与済みマークのヘッダー名を取得
+     */
+    @JavascriptInterface
+    fun getTokenAddedHeaderKey(): String = TOKEN_ADDED_HEADER_KEY
 
     /**
      * AppProxyのURLかどうかを判定
