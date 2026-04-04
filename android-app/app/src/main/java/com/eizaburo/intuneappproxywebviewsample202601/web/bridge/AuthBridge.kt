@@ -24,6 +24,11 @@ class AuthBridge (
          * 公開名
          */
         const val NAME = "AndroidAuthBridge"
+
+        /**
+         * assetファイルのパス
+         */
+        const val ASSET_PATH = "auth.js"
     }
 
     /**
