@@ -35,20 +35,6 @@
   };
 
   /**
-   * AppProxyのURLか判定
-   */
-  const __isProxyOrigin = (url) => {
-    try {
-      const urlObj = new URL(url, window.location.href);
-      const proxyObj = new URL(bridge.getProxyOrigin());
-
-      return urlObj.origin === proxyObj.origin;
-    } catch (error) {
-      return false;
-    }
-  };
-
-  /**
    * AppProxyのアクセストークンを取得
    */
   const acquireProxyToken = () => {
@@ -79,7 +65,7 @@
     const newOptions = options ?? {};
 
     let token = undefined;
-    if (__isProxyOrigin(url)) {
+    if (bridge.isProxyUrl(url)) {
       token = await acquireProxyToken();
     }
 
@@ -113,7 +99,7 @@
 
   XMLHttpRequest.prototype.send = function (data) {
     let token = undefined;
-    if (__isProxyOrigin(url)) {
+    if (bridge.isProxyUrl(url)) {
       token = bridge.acquireProxyTokenBlocking();
     }
 

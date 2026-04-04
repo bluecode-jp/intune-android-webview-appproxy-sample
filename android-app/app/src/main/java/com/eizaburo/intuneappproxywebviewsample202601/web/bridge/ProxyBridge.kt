@@ -4,6 +4,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import com.eizaburo.intuneappproxywebviewsample202601.AppConfig
 import com.eizaburo.intuneappproxywebviewsample202601.auth.AuthService
+import com.eizaburo.intuneappproxywebviewsample202601.web.UrlUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -26,10 +27,12 @@ class ProxyBridge (
     }
 
     /**
-     * AppProxyのORIGINを取得
+     * AppProxyのURLかどうかを判定
      */
     @JavascriptInterface
-    fun getProxyOrigin() = AppConfig.Proxy.Origin
+    fun isProxyUrl(url: String): Boolean {
+        return UrlUtils.isAppWebUrl(url)
+    }
 
     /**
      * AppProxyのアクセストークンを取得（コールバック形式）
