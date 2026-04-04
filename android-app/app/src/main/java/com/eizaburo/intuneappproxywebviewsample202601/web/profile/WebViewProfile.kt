@@ -9,7 +9,7 @@ interface WebViewProfile {
     fun configure(webView: WebView)
 
     /**
-     * トップページを開く
+     * Webサイトを開く
      */
     fun load(webView: WebView)
 }
