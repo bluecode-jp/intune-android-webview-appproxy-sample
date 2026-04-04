@@ -3,9 +3,9 @@ package com.eizaburo.intuneappproxywebviewsample202601.web.bridge
 import android.webkit.JavascriptInterface
 
 /**
- * AuthBridge・ProxyBridge以外の
- * Bridge（WebViewのJavaScriptに公開するScan機能）のサンプル
- * - feature毎にBridgeを分けて作成するとわかりやすい
+ * Bridgeのサンプル
+ * - AuthBridge,ProxyBridge以外でJavaScriptに機能を公開する場合は、このように別途Bridgeを作成する
+ * - 機能ごとにBridgeを分割して作成するとわかりやすい
  */
 class ScanBridge {
     companion object {
@@ -16,7 +16,7 @@ class ScanBridge {
     }
 
     /**
-     * 例：scan関数
+     * 公開する関数の例
      */
     @JavascriptInterface
     fun scan(): String {
