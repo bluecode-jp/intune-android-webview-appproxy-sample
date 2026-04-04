@@ -90,8 +90,6 @@ msal.redirect.path=/WWKsWNmxHAoZi6dIqRlv0EEY+8s=
 # WebサイトURL
 web.url=https://sample.website.com
 
-# App ProxyのORIGIN
-proxy.origin=https://sample.website.com
 # App Proxyアクセストークンのスコープ
 proxy.scope=https://sample.website.com/user_impersonation
 

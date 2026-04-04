@@ -37,7 +37,6 @@ version.name=[バージョン名]
 web.url=[WebサイトのURL]
 
 # App Proxy
-proxy.origin=[App Proxyのオリジン]
 proxy.scope=[App Proxy user_impersonationのスコープ]
 ```
 
@@ -49,7 +48,6 @@ version.name=0.0.1
 
 web.url=https://sample.website.com
 
-proxy.origin=https://sample.website.com
 proxy.scope=https://sample.website.com/user_impersonation
 ```
 
@@ -93,7 +91,6 @@ val configVersionName = resolveConfigValue("version.name", "0.0.1")
 val configWebUrl = resolveConfigValue("web.url")
 
 // App Proxy
-val configProxyOrigin = resolveConfigValue("proxy.origin")
 val configProxyScope = resolveConfigValue("proxy.scope")
 ```
 
@@ -155,7 +152,6 @@ android {
          * 定数をセット
          */
         buildConfigField("String", "WEB_URL", "\"${configWebUrl}\"")
-        buildConfigField("String", "PROXY_ORIGIN", "\"${configProxyOrigin}\"")
         buildConfigField("String", "PROXY_SCOPE", "\"${configProxyScope}\"")
     }
 
@@ -174,10 +170,6 @@ object AppConfig {
     object AuthScope {
         val Graph = "User.Read"
         val Proxy = BuildConfig.PROXY_SCOPE
-    }
-
-    object Proxy {
-        val Origin = BuildConfig.PROXY_ORIGIN
     }
 
     object Web {
