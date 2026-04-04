@@ -18,11 +18,12 @@ import com.eizaburo.intuneappproxywebviewsample202601.auth.AuthResult
 import com.eizaburo.intuneappproxywebviewsample202601.auth.AuthService
 import com.eizaburo.intuneappproxywebviewsample202601.auth.CheckPermissionResult
 import com.eizaburo.intuneappproxywebviewsample202601.log.LogcatLogger
-import com.eizaburo.intuneappproxywebviewsample202601.web.WebViewProfile
-import com.eizaburo.intuneappproxywebviewsample202601.web.default.DefaultJsBridge
-import com.eizaburo.intuneappproxywebviewsample202601.web.default.DefaultWebViewProfile
-import com.eizaburo.intuneappproxywebviewsample202601.web.proxy.ProxyJsBridge
-import com.eizaburo.intuneappproxywebviewsample202601.web.proxy.ProxyWebViewProfile
+import com.eizaburo.intuneappproxywebviewsample202601.web.bridge.AuthBridge
+import com.eizaburo.intuneappproxywebviewsample202601.web.bridge.ProxyBridge
+import com.eizaburo.intuneappproxywebviewsample202601.web.bridge.ScanBridge
+import com.eizaburo.intuneappproxywebviewsample202601.web.profile.DefaultWebViewProfile
+import com.eizaburo.intuneappproxywebviewsample202601.web.profile.ProxyWebViewProfile
+import com.eizaburo.intuneappproxywebviewsample202601.web.profile.WebViewProfile
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -182,15 +183,17 @@ class MainActivity : AppCompatActivity() {
         val authLogger = LogcatLogger("Auth")
         authService = AuthService.create(applicationContext, authLogger)
 
+        // Bridge
+        val authBridge = AuthBridge(webView, this, lifecycleScope, authService)
+        val scanBridge = ScanBridge()
+
         // WebView構成サービス
         if (useProxy) {
             val webLogger = LogcatLogger("Web")
-            val proxyJsBridge = ProxyJsBridge(webView, lifecycleScope, authService)
-            val defaultJsBridge = DefaultJsBridge()
-            webViewProfile = ProxyWebViewProfile(proxyJsBridge, defaultJsBridge, authService, webLogger)
+            val proxyBridge = ProxyBridge(webView, lifecycleScope, authService)
+            webViewProfile = ProxyWebViewProfile(proxyBridge, authBridge, scanBridge, authService, webLogger)
         } else {
-            val defaultJsBridge = DefaultJsBridge()
-            webViewProfile = DefaultWebViewProfile(defaultJsBridge)
+            webViewProfile = DefaultWebViewProfile(authBridge, scanBridge)
         }
 
         // WebView設定を実行
