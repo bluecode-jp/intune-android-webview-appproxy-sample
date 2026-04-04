@@ -1,3 +1,7 @@
+/**
+ * AppProxy対応
+ */
+
 (function () {
   /**
    * 二重実行を防止
@@ -7,62 +11,14 @@
   }
 
   /**
-   * ProxyJsBridgeが提供する関数群を取得
+   * Android側の関数群
    */
   const bridge = window.AndroidProxyBridge;
 
   /**
-   * ProxyJsBridgeの関数を呼び出したコールバックを保持
+   * Android側の関数を呼び出したコールバックを保持
    */
   const bridgeCallbacks = new Map();
-
-  /**
-   * アクセストークンを取得
-   */
-  const acquireToken = (scope) => {
-    return new Promise((resolve, reject) => {
-      try {
-        const callbackId = `acquireToken:${crypto.randomUUID()}`;
-        bridgeCallbacks.set(callbackId, { resolve, reject });
-
-        bridge.acquireToken(scope, callbackId);
-      } catch (e) {
-        reject(e);
-      }
-    });
-  };
-
-  /**
-   * ユーザー名を取得
-   */
-  const getUsername = () => {
-    return new Promise((resolve, reject) => {
-      try {
-        const callbackId = `getUsername:${crypto.randomUUID()}`;
-        bridgeCallbacks.set(callbackId, { resolve, reject });
-
-        bridge.getUsername(callbackId);
-      } catch (e) {
-        reject(e);
-      }
-    });
-  };
-
-  /**
-   * サインアウト
-   */
-  const signOut = () => {
-    return new Promise((resolve, reject) => {
-      try {
-        const callbackId = `signOut:${crypto.randomUUID()}`;
-        bridgeCallbacks.set(callbackId, { resolve, reject });
-
-        bridge.signOut(callbackId);
-      } catch (e) {
-        reject(e);
-      }
-    });
-  };
 
   /**
    * コールバックの戻り値を受け取る
@@ -93,6 +49,22 @@
   };
 
   /**
+   * AppProxyのアクセストークンを取得
+   */
+  const acquireProxyToken = () => {
+    return new Promise((resolve, reject) => {
+      try {
+        const callbackId = `acquireProxyToken:${crypto.randomUUID()}`;
+        bridgeCallbacks.set(callbackId, { resolve, reject });
+
+        bridge.acquireProxyToken(callbackId);
+      } catch (e) {
+        reject(e);
+      }
+    });
+  };
+
+  /**
    * 書き換え済みマークのヘッダー
    * - webView.shouldInterceptRequestとの重複実行を回避
    */
@@ -108,7 +80,7 @@
 
     let token = undefined;
     if (__isProxyOrigin(url)) {
-      token = await acquireToken(bridge.getProxyScope());
+      token = await acquireProxyToken();
     }
 
     if (token) {
@@ -142,7 +114,7 @@
   XMLHttpRequest.prototype.send = function (data) {
     let token = undefined;
     if (__isProxyOrigin(url)) {
-      token = bridge.acquireTokenBlocking(bridge.getProxyScope());
+      token = bridge.acquireProxyTokenBlocking();
     }
 
     if (token) {
@@ -157,9 +129,6 @@
    * 認証機能を提供
    */
   window.AndroidProxy = {
-    acquireToken,
-    getUsername,
-    signOut,
     __resolveCallback,
   };
 })();
