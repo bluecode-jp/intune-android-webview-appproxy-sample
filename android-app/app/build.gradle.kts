@@ -48,7 +48,6 @@ val configMsalRedirectPath = resolveConfigValue("msal.redirect.path")
 val configWebUrl = resolveConfigValue("web.url")
 
 // App Proxy
-val configProxyOrigin = resolveConfigValue("proxy.origin")
 val configProxyScope = resolveConfigValue("proxy.scope")
 
 // Debug Key Store
@@ -80,7 +79,6 @@ android {
          * 定数をセット
          */
         buildConfigField("String", "WEB_URL", "\"${configWebUrl}\"")
-        buildConfigField("String", "PROXY_ORIGIN", "\"${configProxyOrigin}\"")
         buildConfigField("String", "PROXY_SCOPE", "\"${configProxyScope}\"")
     }
 

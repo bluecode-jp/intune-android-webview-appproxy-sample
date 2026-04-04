@@ -6,10 +6,6 @@ object AppConfig {
         val Proxy = BuildConfig.PROXY_SCOPE
     }
 
-    object Proxy {
-        val Origin = BuildConfig.PROXY_ORIGIN
-    }
-
     object Web {
         val Url = BuildConfig.WEB_URL
     }
