@@ -11,10 +11,7 @@ interface AuthService {
      * サインイン
      * - signInScopeには認証前でもアクセス可能なスコープを指定（AppProxyスコープは不可）
      */
-    suspend fun signIn(
-        signInScope: String,
-        activity: Activity,
-    ): SignInResult
+    suspend fun signIn(signInScope: String, activity: Activity): SignInResult
 
     /**
      * サインアウト

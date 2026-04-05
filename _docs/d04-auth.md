@@ -5,7 +5,7 @@
 - [MSアカウント認証機能を実装](#msアカウント認証機能を実装)
 - [認証情報キャッシュ管理機能を実装](#認証情報キャッシュ管理機能を実装)
 - [Intuneアプリ保護ポリシー適用機能を実装](#intuneアプリ保護ポリシー適用機能を実装)
-- [AuthService.kt](#authservicekt)
+- [認証機能の利用窓口を実装](#認証機能の利用窓口を実装)
 
 ## 概要
 
@@ -84,10 +84,15 @@ App Proxyへアクセスするには、Intune App SDKを使ってIntuneアプリ
 
 - [Microsoft Learn - Intune App SDK for Android (Phase 4)](https://learn.microsoft.com/ja-jp/intune/intune-service/developer/app-sdk-android-phase4)
 
-## AuthService.kt
+## 認証機能の利用窓口を実装
 
-`auth/internal`にある各クラスの機能を統合した認証サービスです。
-他のコンポーネントが認証機能を使用する際は、この統合認証サービスを参照します。
+- auth/AuthService.kt
+- auth/DefaultAuthService.kt
+- auth/ProxyAuthService.kt
+
+インターフェース（AuthService）およびその実装クラスとして標準版（DefaultAuthService）とAppProxy対応版（ProxyAuthService）を作成します。
+
+> 外部のコンポーネントが認証機能を利用する際は、`auth/internal`にあるクラスは直接使わずに、上記の利用窓口クラスを使います。
 
 **checkPermission関数について**
 
