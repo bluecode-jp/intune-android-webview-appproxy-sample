@@ -2,30 +2,22 @@
 # 認証機能を実装
 
 - [概要](#概要)
-- [Account.kt](#accountkt)
-- [AuthInfo.kt](#authinfokt)
-- [AuthResult.kt](#authresultkt)
-- [CheckPermissionResult.kt](#checkpermissionresultkt)
-- [MsAuthenticator.kt](#msauthenticatorkt)
-- [AuthCacheManager.kt](#authcachemanagerkt)
-- [IntuneAppProtection.kt](#intuneappprotectionkt)
+- [MSアカウント認証機能を実装](#msアカウント認証機能を実装)
+- [認証情報キャッシュ管理機能を実装](#認証情報キャッシュ管理機能を実装)
+- [Intuneアプリ保護ポリシー適用機能を実装](#intuneアプリ保護ポリシー適用機能を実装)
 - [AuthService.kt](#authservicekt)
 
 ## 概要
-
-App Proxyにアクセスするための認証機能を実装します。
 
 認証機能を構成するソースコードは以下の通りです。
 
 - auth
   - Account.kt
-    - アカウント情報のクラス
+    - アカウント情報の独自クラス（MSALのIAccountをラップ）
   - AuthInfo.kt
-    - 認証情報のクラス
+    - 認証情報の独自クラス（MSALのIAuthenticationResultをラップ）
   - AuthResult.kt
     - 認証結果のクラス
-  - CheckPermissionResult.kt
-    - アクセス権限確認結果のクラス
   - internal
     - MsAuthenticator.kt
       - MSアカウント認証機能のクラス
@@ -33,49 +25,32 @@ App Proxyにアクセスするための認証機能を実装します。
       - 認証情報キャッシュ管理機能のクラス
     - IntuneAppProtection.kt
       - Intuneアプリ保護ポリシー適用機能のクラス
+  - SignInResult.kt
+    - サインイン結果のクラス
   - AuthService.kt
-    - 統合認証サービスのクラス
+    - 認証機能の利用窓口のインターフェース
+  - DefaultAuthService.kt
+    - 標準版（AppProxy非対応）の認証機能の利用窓口となるクラス
+  - ProxyAuthService.kt
+    - AppProxy対応版の認証機能の利用窓口となるクラス
 
-これから各ソースコードの実装ポイントを説明します。詳細はソースコードをご覧ください。
+これから主な実装ポイントを説明します。詳細はソースコードをご覧ください。
 
-## Account.kt
+## MSアカウント認証機能を実装
 
-アカウント情報のクラスです。
-
-MSALのIAccountを直接使わずに独自のAccountクラスに変換することで、MSALに依存する箇所を限定しています。
-
-## AuthInfo.kt
-
-認証情報のクラスです。
-
-MSALのIAuthenticationResultを直接使わずに独自のAuthInfoクラスに変換することで、MSALに依存する箇所を限定しています。
-
-## AuthResult.kt
-
-認証結果のクラスです。
-
-成功、失敗という種別に分け、失敗はさらに複数の種別に分けています。
-
-## CheckPermissionResult.kt
-
-アクセス権限確認結果のクラスです。
-
-成功、失敗という種別に分け、失敗はさらに複数の種別に分けています。
-
-## MsAuthenticator.kt
-
-MSアカウント認証機能のクラスです。
+- auth/internal/MsAuthenticator.kt
 
 MSALの関数はコールバック形式で使いにくいため、suspend形式の関数に変換しています。
 
 **参考資料**
 - [MSAL for Android 公式リポジトリ](https://github.com/AzureAD/microsoft-authentication-library-for-android)
 
-## AuthCacheManager.kt
+## 認証情報キャッシュ管理機能を実装
 
-認証情報キャッシュ管理機能のクラスです。
+- auth/internal/AuthCacheManager.kt
 
-本アプリでは同じscopeのアクセストークンを頻繁に取得する必要があります。そのため毎回MSALを使うのではなく、キャッシュ機能を作って取得済みの認証情報（アクセストークンが含まれる）を使い回すことで、パフォーマンスを向上させます。
+本アプリでは同じscopeのアクセストークンを頻繁に取得する機会が発生します。
+毎回MSALを使うとパフォーマンスが低下するため、キャッシュ機能を作って取得済みの認証情報（アクセストークンが含まれる）を再利用します。
 
 キャッシュの有効期限として、以下の2種類を作っています。（アクセストークンの期限はおよそ60分）
 
@@ -97,11 +72,11 @@ MSALの関数はコールバック形式で使いにくいため、suspend形式
 
 できるだけsuspend形式の関数を使い、やむを得ずsuspend形式が使えない箇所に限りblocking形式の関数を使います。
 
-## IntuneAppProtection.kt
+## Intuneアプリ保護ポリシー適用機能を実装
 
-Intuneアプリ保護ポリシー適用機能のクラスです。
+- auth/internal/IntuneAppProtection.kt
 
-App Proxyへアクセスするには、Intune App SDKを使って、Intuneアプリ保護ポリシーをAndroidアプリに適用させる必要あります。
+App Proxyへアクセスするには、Intune App SDKを使ってIntuneアプリ保護ポリシーを適用させる必要あります。
 
 `registerMam`関数でポリシー適用を開始します。適用完了までにタイムラグがあるため、`isEnrolled`関数を使って適用完了したか確認します。（適用完了が確認できたのち、App Proxyへのアクセスを別途行います。）
 
