@@ -15,7 +15,7 @@ import kotlinx.coroutines.withTimeout
  * 認証機能を統合したサービス
  * - auth以外からはこのサービスのみを使うこと。internalは直接使わない。
  */
-class AuthService private constructor(
+class OldAuthService private constructor(
     private val msAuthenticator: MsAuthenticator,
     private val authCacheManager: AuthCacheManager,
     private val intuneAppProtection: IntuneAppProtection
@@ -27,12 +27,12 @@ class AuthService private constructor(
         suspend fun create(
             context: Context,
             logger: AppLogger
-        ): AuthService {
+        ): OldAuthService {
             val msAuthenticator = MsAuthenticator.create(context, logger)
             val authCacheManager = AuthCacheManager.create(msAuthenticator, logger)
             val intuneAppProtection = IntuneAppProtection.create(authCacheManager, logger)
 
-            return AuthService(msAuthenticator, authCacheManager, intuneAppProtection)
+            return OldAuthService(msAuthenticator, authCacheManager, intuneAppProtection)
         }
     }
 

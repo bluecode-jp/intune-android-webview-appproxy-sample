@@ -15,7 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.eizaburo.intuneappproxywebviewsample202601.auth.AuthResult
-import com.eizaburo.intuneappproxywebviewsample202601.auth.AuthService
+import com.eizaburo.intuneappproxywebviewsample202601.auth.OldAuthService
 import com.eizaburo.intuneappproxywebviewsample202601.auth.CheckPermissionResult
 import com.eizaburo.intuneappproxywebviewsample202601.log.LogcatLogger
 import com.eizaburo.intuneappproxywebviewsample202601.web.bridge.AuthBridge
@@ -35,7 +35,7 @@ class MainActivity : AppCompatActivity() {
      */
     private var useProxy: Boolean = false
 
-    private lateinit var authService: AuthService
+    private lateinit var oldAuthService: OldAuthService
     private lateinit var webViewProfile: WebViewProfile
 
     private lateinit var loadingLayout: ConstraintLayout
@@ -120,7 +120,7 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     // サインアウト
-                    authService.signOut()
+                    oldAuthService.signOut()
 
                     /**
                      * 通常はIntuneセキュリティ保護機能により、サインアウト時にアプリが強制終了します。
@@ -181,17 +181,17 @@ class MainActivity : AppCompatActivity() {
     private suspend fun initServices() {
         // 統合認証サービス
         val authLogger = LogcatLogger("Auth")
-        authService = AuthService.create(applicationContext, authLogger)
+        oldAuthService = OldAuthService.create(applicationContext, authLogger)
 
         // Bridge
-        val authBridge = AuthBridge(webView, this, lifecycleScope, authService)
+        val authBridge = AuthBridge(webView, this, lifecycleScope, oldAuthService)
         val scanBridge = ScanBridge()
 
         // WebView構成サービス
         if (useProxy) {
             val webLogger = LogcatLogger("Web")
-            val proxyBridge = ProxyBridge(webView, lifecycleScope, authService)
-            webViewProfile = ProxyWebViewProfile(proxyBridge, authBridge, scanBridge, authService, webLogger)
+            val proxyBridge = ProxyBridge(webView, lifecycleScope, oldAuthService)
+            webViewProfile = ProxyWebViewProfile(proxyBridge, authBridge, scanBridge, oldAuthService, webLogger)
         } else {
             webViewProfile = DefaultWebViewProfile(authBridge, scanBridge)
         }
@@ -208,7 +208,7 @@ class MainActivity : AppCompatActivity() {
         showLoadingLayout()
 
         // サインイン
-        val signInResult = authService.signIn(AppConfig.AuthScope.Graph, this)
+        val signInResult = oldAuthService.signIn(AppConfig.AuthScope.Graph, this)
         if (signInResult !is AuthResult.Success) {
             // 再試行画面へ進む
             showDialog(
@@ -220,7 +220,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         // アクセス権限確認
-        val checkResult = authService.checkPermission(AppConfig.AuthScope.Proxy, 5000L, 500L)
+        val checkResult = oldAuthService.checkPermission(AppConfig.AuthScope.Proxy, 5000L, 500L)
         when (checkResult) {
             is CheckPermissionResult.Success -> {
                 // Web画面へ進む
