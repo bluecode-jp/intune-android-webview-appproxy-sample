@@ -1,6 +1,7 @@
 package com.eizaburo.intuneappproxywebviewsample202601.web.profile
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.eizaburo.intuneappproxywebviewsample202601.AppConfig
@@ -35,6 +36,13 @@ class DefaultWebViewProfile (
                 WebViewUtils.loadJsAsset(AuthBridge.ASSET_PATH, view, url)
             }
         }
+    }
+
+    /**
+     * Webサイトを開く前の準備
+     */
+    override suspend fun prepareToOpen(activity: Activity): PrepareResult {
+        return PrepareResult.Success
     }
 
     /**

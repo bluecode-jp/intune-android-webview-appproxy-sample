@@ -1,12 +1,14 @@
 package com.eizaburo.intuneappproxywebviewsample202601.web.profile
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.eizaburo.intuneappproxywebviewsample202601.AppConfig
 import com.eizaburo.intuneappproxywebviewsample202601.auth.AuthService
+import com.eizaburo.intuneappproxywebviewsample202601.auth.SignInResult
 import com.eizaburo.intuneappproxywebviewsample202601.log.AppLogger
 import com.eizaburo.intuneappproxywebviewsample202601.web.UrlUtils
 import com.eizaburo.intuneappproxywebviewsample202601.web.WebViewUtils
@@ -52,7 +54,7 @@ class ProxyWebViewProfile (
             }
 
             /**
-             * HTTPリクエストを捕捉してアクセストークンを付与
+             * HTTPリクエストに割り込んでアクセストークンを付与
              * - 対象外のリクエストはアクセストークンを付与せずにそのまま実行する
              */
             override fun shouldInterceptRequest(
@@ -73,6 +75,19 @@ class ProxyWebViewProfile (
                     WebResourceResponse(null, null, null)
                 }
             }
+        }
+    }
+
+    /**
+     * Webサイトを開く前の準備
+     */
+    override suspend fun prepareToOpen(activity: Activity): PrepareResult {
+        // サインイン
+        val signInResult = authService.signIn(AppConfig.AuthScope.Graph, activity)
+
+        return when (signInResult) {
+            is SignInResult.Success -> PrepareResult.Success
+            is SignInResult.Failure -> PrepareResult.Failure.SignInFailed(signInResult)
         }
     }
 

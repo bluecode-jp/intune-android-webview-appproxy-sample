@@ -6,6 +6,7 @@
 - [全てのHTTPにAppProxyアクセストークンを付与する](#全てのhttpにappproxyアクセストークンを付与する)
   - [XMLHttpRequest/Fetch APIを改造する](#xmlhttprequestfetch-apiを改造する)
   - [shouldInterceptRequestでHTTPリクエストに割り込む](#shouldinterceptrequestでhttpリクエストに割り込む)
+- [事前にサインインする](#事前にサインインする)
 - [注意事項](#注意事項)
 
 ## 概要
@@ -126,6 +127,14 @@ webViewClientのshouldInterceptRequesをoverrideしてHTTPリクエストに割�
 **showErrorPage**
 
 予期せぬエラーが発生した場合に、エラーページを表示します。
+
+## 事前にサインインする
+
+- web/profile/ProxyWebViewProfile.kt
+
+AppProxy対応版は、Webサイトを開く前に、prepareToOpen関数で事前にサインインします。
+
+サインイン結果がわかる戻り値を返すことで、ProxyWebViewProfileを使う側（MainActivity）は、成功した場合のみWebサイトを開く、失敗した場合は失敗理由に応じたエラーメッセージを表示する、といった処理が可能になります。
 
 ## 注意事項
 
