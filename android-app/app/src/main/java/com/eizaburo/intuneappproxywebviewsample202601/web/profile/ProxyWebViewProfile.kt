@@ -6,7 +6,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.eizaburo.intuneappproxywebviewsample202601.AppConfig
-import com.eizaburo.intuneappproxywebviewsample202601.auth.OldAuthService
+import com.eizaburo.intuneappproxywebviewsample202601.auth.AuthService
 import com.eizaburo.intuneappproxywebviewsample202601.log.AppLogger
 import com.eizaburo.intuneappproxywebviewsample202601.web.UrlUtils
 import com.eizaburo.intuneappproxywebviewsample202601.web.WebViewUtils
@@ -23,7 +23,7 @@ class ProxyWebViewProfile (
     private val proxyBridge: ProxyBridge,
     private val authBridge: AuthBridge,
     private val scanBridge: ScanBridge,
-    private val oldAuthService: OldAuthService,
+    private val authService: AuthService,
     private val logger: AppLogger,
 ) : WebViewProfile {
     /**
@@ -111,7 +111,7 @@ class ProxyWebViewProfile (
      * shouldInterceptRequestにてアクセストークンを付与したHTTPリクエストを送信する
      */
     private fun sendRequestWithToken(originalRequest: WebResourceRequest): WebResourceResponse {
-        val token = oldAuthService.acquireTokenBlocking(AppConfig.AuthScope.Proxy)
+        val token = authService.acquireTokenBlocking(AppConfig.AuthScope.Proxy)
         if (token == null) {
             throw Exception("acquire token failed")
         }

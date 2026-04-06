@@ -3,7 +3,7 @@ package com.eizaburo.intuneappproxywebviewsample202601.web.bridge
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import com.eizaburo.intuneappproxywebviewsample202601.AppConfig
-import com.eizaburo.intuneappproxywebviewsample202601.auth.OldAuthService
+import com.eizaburo.intuneappproxywebviewsample202601.auth.AuthService
 import com.eizaburo.intuneappproxywebviewsample202601.web.UrlUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +17,7 @@ import org.json.JSONObject
 class ProxyBridge (
     private val webView: WebView,
     private val coroutineScope: CoroutineScope,
-    private val oldAuthService: OldAuthService
+    private val authService: AuthService
 ) {
     companion object {
         /**
@@ -56,7 +56,7 @@ class ProxyBridge (
     @JavascriptInterface
     fun acquireProxyToken(callbackId: String) {
         coroutineScope.launch {
-            val token = oldAuthService.acquireToken(AppConfig.AuthScope.Proxy)
+            val token = authService.acquireToken(AppConfig.AuthScope.Proxy)
             resolveCallback(callbackId, token?.let { JSONObject.quote(it) } ?: "undefined")
         }
     }
@@ -66,7 +66,7 @@ class ProxyBridge (
      * - acquireToken（コールバック形式）がどうしても使えない場合に限りこちらを使うこと
      */
     @JavascriptInterface
-    fun acquireProxyTokenBlocking(): String? = oldAuthService.acquireTokenBlocking(AppConfig.AuthScope.Proxy)
+    fun acquireProxyTokenBlocking(): String? = authService.acquireTokenBlocking(AppConfig.AuthScope.Proxy)
 
     /**
      * コールバックに戻り値を渡す

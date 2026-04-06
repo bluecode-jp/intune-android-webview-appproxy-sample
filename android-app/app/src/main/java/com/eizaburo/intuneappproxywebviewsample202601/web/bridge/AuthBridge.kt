@@ -3,7 +3,7 @@ package com.eizaburo.intuneappproxywebviewsample202601.web.bridge
 import android.app.Activity
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
-import com.eizaburo.intuneappproxywebviewsample202601.auth.OldAuthService
+import com.eizaburo.intuneappproxywebviewsample202601.auth.AuthService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -17,7 +17,7 @@ class AuthBridge (
     private val webView: WebView,
     private val activity: Activity,
     private val coroutineScope: CoroutineScope,
-    private val oldAuthService: OldAuthService,
+    private val authService: AuthService,
 ) {
     companion object {
         /**
@@ -37,7 +37,7 @@ class AuthBridge (
     @JavascriptInterface
     fun signIn(scope: String, callbackId: String) {
         coroutineScope.launch {
-            oldAuthService.signIn(scope, activity)
+            authService.signIn(scope, activity)
             resolveCallback(callbackId, "undefined")
         }
     }
@@ -48,7 +48,7 @@ class AuthBridge (
     @JavascriptInterface
     fun acquireToken(scope: String, callbackId: String) {
         coroutineScope.launch {
-            val token = oldAuthService.acquireToken(scope)
+            val token = authService.acquireToken(scope)
             resolveCallback(callbackId, token?.let { JSONObject.quote(it) } ?: "undefined")
         }
     }
@@ -58,7 +58,7 @@ class AuthBridge (
      * - acquireToken（コールバック形式）がどうしても使えない場合に限りこちらを使うこと
      */
     @JavascriptInterface
-    fun acquireTokenBlocking(scope: String): String? = oldAuthService.acquireTokenBlocking(scope)
+    fun acquireTokenBlocking(scope: String): String? = authService.acquireTokenBlocking(scope)
 
     /**
      * ユーザー名を取得
@@ -66,7 +66,7 @@ class AuthBridge (
     @JavascriptInterface
     fun getUsername(callbackId: String) {
         coroutineScope.launch {
-            val account = oldAuthService.getAccount()
+            val account = authService.getAccount()
             resolveCallback(callbackId, account?.let { JSONObject.quote(it.name) } ?: "undefined")
         }
     }
@@ -77,7 +77,7 @@ class AuthBridge (
     @JavascriptInterface
     fun signOut(callbackId: String) {
         coroutineScope.launch {
-            oldAuthService.signOut()
+            authService.signOut()
             resolveCallback(callbackId, "undefined")
         }
     }

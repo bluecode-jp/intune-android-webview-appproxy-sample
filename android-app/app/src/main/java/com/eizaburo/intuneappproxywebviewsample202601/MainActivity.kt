@@ -14,9 +14,10 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import com.eizaburo.intuneappproxywebviewsample202601.auth.AuthResult
-import com.eizaburo.intuneappproxywebviewsample202601.auth.OldAuthService
-import com.eizaburo.intuneappproxywebviewsample202601.auth.CheckPermissionResult
+import com.eizaburo.intuneappproxywebviewsample202601.auth.AuthService
+import com.eizaburo.intuneappproxywebviewsample202601.auth.DefaultAuthService
+import com.eizaburo.intuneappproxywebviewsample202601.auth.ProxyAuthService
+import com.eizaburo.intuneappproxywebviewsample202601.auth.SignInResult
 import com.eizaburo.intuneappproxywebviewsample202601.log.LogcatLogger
 import com.eizaburo.intuneappproxywebviewsample202601.web.bridge.AuthBridge
 import com.eizaburo.intuneappproxywebviewsample202601.web.bridge.ProxyBridge
@@ -35,7 +36,7 @@ class MainActivity : AppCompatActivity() {
      */
     private var useProxy: Boolean = false
 
-    private lateinit var oldAuthService: OldAuthService
+    private lateinit var authService: AuthService
     private lateinit var webViewProfile: WebViewProfile
 
     private lateinit var loadingLayout: ConstraintLayout
@@ -120,7 +121,7 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     // サインアウト
-                    oldAuthService.signOut()
+                    authService.signOut()
 
                     /**
                      * 通常はIntuneセキュリティ保護機能により、サインアウト時にアプリが強制終了します。
@@ -179,20 +180,33 @@ class MainActivity : AppCompatActivity() {
      * サービスを初期化
      */
     private suspend fun initServices() {
-        // 統合認証サービス
-        val authLogger = LogcatLogger("Auth")
-        oldAuthService = OldAuthService.create(applicationContext, authLogger)
-
-        // Bridge
-        val authBridge = AuthBridge(webView, this, lifecycleScope, oldAuthService)
-        val scanBridge = ScanBridge()
-
-        // WebView構成サービス
         if (useProxy) {
+            // AppProxy対応版
+
+            // AuthService
+            val authLogger = LogcatLogger("Auth")
+            authService = ProxyAuthService.create(applicationContext, authLogger)
+
+            // Bridge
+            val proxyBridge = ProxyBridge(webView, lifecycleScope, authService)
+            val authBridge = AuthBridge(webView, this, lifecycleScope, authService)
+            val scanBridge = ScanBridge()
+
+            // WebViewProfile
             val webLogger = LogcatLogger("Web")
-            val proxyBridge = ProxyBridge(webView, lifecycleScope, oldAuthService)
-            webViewProfile = ProxyWebViewProfile(proxyBridge, authBridge, scanBridge, oldAuthService, webLogger)
+            webViewProfile = ProxyWebViewProfile(proxyBridge, authBridge, scanBridge, authService, webLogger)
         } else {
+            // 標準版（AppProxy非対応）
+
+            // AuthService
+            val authLogger = LogcatLogger("Auth")
+            authService = DefaultAuthService.create(applicationContext, authLogger)
+
+            // Bridge
+            val authBridge = AuthBridge(webView, this, lifecycleScope, authService)
+            val scanBridge = ScanBridge()
+
+            // WebViewProfile
             webViewProfile = DefaultWebViewProfile(authBridge, scanBridge)
         }
 
@@ -208,25 +222,25 @@ class MainActivity : AppCompatActivity() {
         showLoadingLayout()
 
         // サインイン
-        val signInResult = oldAuthService.signIn(AppConfig.AuthScope.Graph, this)
-        if (signInResult !is AuthResult.Success) {
-            // 再試行画面へ進む
-            showDialog(
-                "サインインエラー",
-                "サインインに失敗しました。再度お試しください。"
-            )
-            showRetryLayout(false)
-            return
-        }
+        val signInResult = authService.signIn(AppConfig.AuthScope.Graph, this)
 
-        // アクセス権限確認
-        val checkResult = oldAuthService.checkPermission(AppConfig.AuthScope.Proxy, 5000L, 500L)
-        when (checkResult) {
-            is CheckPermissionResult.Success -> {
+        when (signInResult) {
+            is SignInResult.Success -> {
                 // Web画面へ進む
                 loadWeb()
             }
-            is CheckPermissionResult.Failure.Timeout -> {
+
+            is SignInResult.Failure.MsSignInFailed -> {
+                // 再試行画面へ進む
+                showDialog(
+                    "サインインエラー",
+                    "サインインに失敗しました。再度お試しください。"
+                )
+                showRetryLayout(false)
+                return
+            }
+
+            is SignInResult.Failure.MamCheckTimeout -> {
                 // 再試行画面へ進む
                 showDialog(
                     "アクセス権限確認エラー",
@@ -234,7 +248,8 @@ class MainActivity : AppCompatActivity() {
                 )
                 showRetryLayout(true)
             }
-            is CheckPermissionResult.Failure.AuthFailed -> {
+
+            is SignInResult.Failure.ProxyAuthFailed -> {
                 // 再試行画面へ進む
                 showDialog(
                     "アクセス権限確認エラー",
