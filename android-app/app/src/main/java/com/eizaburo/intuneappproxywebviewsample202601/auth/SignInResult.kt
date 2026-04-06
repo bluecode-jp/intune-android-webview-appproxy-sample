@@ -16,17 +16,17 @@ sealed class SignInResult {
         /**
          * MSサインインエラー
          */
-        data class MsSignInAuthFailed(val authResult: AuthResult.Failure) : Failure()
+        data class MsSignInFailed(val authResult: AuthResult.Failure) : Failure()
 
         /**
-         * AppProxy権限確認タイムアウト
+         * IntuneMam登録完了確認タイムアウト
          */
-        data object ProxyCheckTimeout: Failure()
+        data object MamCheckTimeout: Failure()
 
         /**
-         * AppProxy権限確認エラー
+         * AppProxy認証エラー
          */
-        data class ProxyCheckFailed(val authResult: AuthResult.Failure) : Failure()
+        data class ProxyAuthFailed(val authResult: AuthResult.Failure) : Failure()
 
     }
 }

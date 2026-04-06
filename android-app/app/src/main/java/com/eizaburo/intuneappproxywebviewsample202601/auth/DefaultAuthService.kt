@@ -40,7 +40,7 @@ class DefaultAuthService private constructor(
 
         return when (msSignInResult) {
             is AuthResult.Success -> SignInResult.Success
-            is AuthResult.Failure -> SignInResult.Failure.MsSignInAuthFailed(msSignInResult)
+            is AuthResult.Failure -> SignInResult.Failure.MsSignInFailed(msSignInResult)
         }
     }
 
