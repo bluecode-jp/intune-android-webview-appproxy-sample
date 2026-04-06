@@ -48,7 +48,7 @@ class DefaultWebViewProfile (
     /**
      * Webサイトを開く
      */
-    override fun load(webView: WebView) {
+    override fun openWebsite(webView: WebView) {
         webView.loadUrl(AppConfig.Web.Url)
     }
 }

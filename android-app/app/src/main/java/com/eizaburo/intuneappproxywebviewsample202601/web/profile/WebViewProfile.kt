@@ -20,5 +20,5 @@ interface WebViewProfile {
     /**
      * Webサイトを開く
      */
-    fun load(webView: WebView)
+    fun openWebsite(webView: WebView)
 }
