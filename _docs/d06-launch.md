@@ -3,14 +3,14 @@
 
 - [概要](#概要)
 - [アプリ起動（handleCreate）](#アプリ起動handlecreate)
-- [サービス初期化（initServices）](#サービス初期化initservices)
-- [App Proxy認証ののちWebサイトを開く（loadWebAfterAuth）](#app-proxy認証ののちwebサイトを開くloadwebafterauth)
+- [サービス初期化（initDefaultServices/initProxyServices）](#サービス初期化initdefaultservicesinitproxyservices)
+- [Webサイトを読み込む（loadWebSite）](#webサイトを読み込むloadwebsite)
 - [再試行クリック（handleRetry）](#再試行クリックhandleretry)
 - [別アカウント利用クリック（handleSwitchAccount）](#別アカウント利用クリックhandleswitchaccount)
 
 ## 概要
 
-アプリ起動からWebViewでApp ProxyのWebサイトを開くまでの処理を実装します。
+アプリ起動からWebViewでWebサイトを開くまでの処理を実装します。
 
 本サンプルアプリでは、MainActivityの中で以下の画面を作成し、処理の中で画面を切り替えます。
 
@@ -22,38 +22,44 @@
 
 ## アプリ起動（handleCreate）
 
-App Proxy対応のON/OFFを設定します。画面項目とサービスを初期化したのち、AppProxy対応がONの場合は認証処理を行ったのちWebサイトを開き、OFFの場合は認証処理無しでWebサイトを開きます。
+以下の処理を行います。
 
-- 常にApp Proxy対応を使用するアプリの場合は、ON/OFF設定および条件分岐は不要です。
-- 本サンプルアプリでは、`shouldUseProxy`関数の中で、KYOCERA端末の場合のみApp Proxy対応をONにしています。
+- AppProxy対応のON/OFFを設定
+- 画面項目を初期化
+- サービスを初期化
+- WebView設定
+- Webサイトを読み込む
 
-## サービス初期化（initServices）
+※本サンプルアプリでは、KYOCERA端末の場合のみApp Proxy対応をONにしています。
 
-AuthServiceおよびWebViewProfileを初期化したのち、WebViewProfileを使ってWebViewに対する設定処理を実行します。
+サービス初期化について、AppProxy対応のON/OFFに応じて、初期化するサービスを切り替えます。
 
-App Proxy対応のON/OFFに応じて、初期化するWebViewProfileを切り替えます。
+## サービス初期化（initDefaultServices/initProxyServices）
 
-## App Proxy認証ののちWebサイトを開く（loadWebAfterAuth）
+authServiceとwebViewProfile、およびそれらが依存するサービスを初期化します。
+
+## Webサイトを読み込む（loadWebSite）
 
 「読込中画面」を表示します。
 
-サインインを実行します。エラーの場合は「再試行画面」を表示して終了します。
+Webサイトを開く前の準備処理を実行します。
 
-アクセス権限確認を実行します。エラーの場合は「再試行画面」を表示して終了します。OKの場合は「Web画面」を表示してWebサイトを開きます。
+- AppProxy対応がOFFの場合、準備処理では何も行いません。
+- AppProxy対応がONの場合、準備処理でサインインを行います。
+
+準備処理が成功した場合は、Webサイトを開き、「Web画面」を表示します。
+
+準備処理がエラーになった場合は、エラーの種別に応じたエラーダイアログを表示し、「再試行画面」を表示します。
 
 ## 再試行クリック（handleRetry）
 
-「再試行画面」にて、「再試行」ボタンをクリックした時の処理です。
-
-App Proxy認証ののちWebサイトを開く処理（loadWebAfterAuth）を実行します。
+「再試行画面」にて「再試行」ボタンをクリックした時は、Webサイトを読み込む処理を実行します。
 
 ## 別アカウント利用クリック（handleSwitchAccount）
 
-「再試行画面」にて、「別アカウント利用」ボタンをクリックした時の処理です。
-
-確認ダイアログでOKを押下した場合、以下の処理を行います。
+「再試行画面」にて「別アカウント利用」ボタンをクリックした時は、確認ダイアログを表示し、OKの場合は以下の処理を行います。
 
 - サインアウト
-- App Proxy認証ののちWebサイトを開く処理（loadWebAfterAuth）
+- Webサイトを読み込む
 
-ただし通常は、Intuneセキュリティ保護機能により、サインアウトした時点でアプリが強制終了します。
+ただしAppProxy対応がONのの場合、通常はIntuneセキュリティ保護機能により、サインアウトした時点でアプリが強制終了します。

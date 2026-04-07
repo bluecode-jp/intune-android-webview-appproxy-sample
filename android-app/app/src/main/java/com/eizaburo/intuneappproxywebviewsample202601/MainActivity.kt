@@ -23,18 +23,13 @@ import com.eizaburo.intuneappproxywebviewsample202601.web.bridge.AuthBridge
 import com.eizaburo.intuneappproxywebviewsample202601.web.bridge.ProxyBridge
 import com.eizaburo.intuneappproxywebviewsample202601.web.bridge.ScanBridge
 import com.eizaburo.intuneappproxywebviewsample202601.web.profile.DefaultWebViewProfile
+import com.eizaburo.intuneappproxywebviewsample202601.web.profile.PrepareResult
 import com.eizaburo.intuneappproxywebviewsample202601.web.profile.ProxyWebViewProfile
 import com.eizaburo.intuneappproxywebviewsample202601.web.profile.WebViewProfile
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     private val logger = LogcatLogger("Main")
-
-    /**
-     * AppProxy対応を使うか否かのフラグ
-     * - 常にAppProxy対応ありにする場合は、このフラグは不要
-     */
-    private var useProxy: Boolean = false
 
     private lateinit var authService: AuthService
     private lateinit var webViewProfile: WebViewProfile
@@ -72,19 +67,23 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch { 
             try {
                 // AppProxy対応のON/OFFを設定
-                useProxy = shouldUseProxy()
+                val useProxy = shouldUseProxy()
 
-                // 初期化
+                // 画面項目を初期化
                 initViews()
-                initServices()
 
+                // サービスを初期化
                 if (useProxy) {
-                    // App Proxy認証ののちWebサイトを開く
-                    loadWebAfterAuth()
+                    initProxyServices()
                 } else {
-                    // Webサイトを開く（認証なし）
-                    loadWeb()
+                    initDefaultServices()
                 }
+
+                // WebView設定
+                webViewProfile.configure(webView)
+
+                // Webサイトを読み込む
+                loadWebSite()
             } catch (exception: Exception) {
                 logger.error("handleCreate", exception)
             }
@@ -97,8 +96,8 @@ class MainActivity : AppCompatActivity() {
     private fun handleRetry() {
         lifecycleScope.launch {
             try {
-                // App Proxy認証ののちWebサイトを開く
-                loadWebAfterAuth()
+                // Webサイトを読み込む
+                loadWebSite()
             } catch (exception: Exception) {
                 logger.error("handleRetry", exception)
                 showDialog(
@@ -124,12 +123,12 @@ class MainActivity : AppCompatActivity() {
                     authService.signOut()
 
                     /**
-                     * 通常はIntuneセキュリティ保護機能により、サインアウト時にアプリが強制終了します。
-                     * 強制終了しない場合に限り、以下の処理へ進みます。
+                     * AppProxy対応版の場合、通常はIntuneセキュリティ保護機能により、サインアウト時にアプリが強制終了する。
+                     * 強制終了しない場合に限り、以下の処理へ進む。
                      */
 
-                    // App Proxy認証ののちWebサイトを開く
-                    loadWebAfterAuth()
+                    // Webサイトを読み込む
+                    loadWebSite()
                 } catch (exception: Exception) {
                     logger.error("handleSwitchAccount", exception)
                     showDialog(
@@ -168,7 +167,7 @@ class MainActivity : AppCompatActivity() {
 
         webLayout = findViewById(R.id.webLayout)
         reloadButton = findViewById(R.id.reloadButton)
-        reloadButton.setOnClickListener { loadWeb() }
+        reloadButton.setOnClickListener { webViewProfile.openWebsite(webView) }
         backButton = findViewById(R.id.backButton)
         backButton.setOnClickListener { showRetryLayout(true) }
         webView = findViewById(R.id.webView)
@@ -177,95 +176,87 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * サービスを初期化
+     * 標準版（AppProxy非対応）サービスを初期化
      */
-    private suspend fun initServices() {
-        if (useProxy) {
-            // AppProxy対応版
+    private suspend fun initDefaultServices() {
+        // AuthService
+        val authLogger = LogcatLogger("Auth")
+        authService = DefaultAuthService.create(applicationContext, authLogger)
 
-            // AuthService
-            val authLogger = LogcatLogger("Auth")
-            authService = ProxyAuthService.create(applicationContext, authLogger)
+        // Bridge
+        val authBridge = AuthBridge(webView, this, lifecycleScope, authService)
+        val scanBridge = ScanBridge()
 
-            // Bridge
-            val proxyBridge = ProxyBridge(webView, lifecycleScope, authService)
-            val authBridge = AuthBridge(webView, this, lifecycleScope, authService)
-            val scanBridge = ScanBridge()
-
-            // WebViewProfile
-            val webLogger = LogcatLogger("Web")
-            webViewProfile = ProxyWebViewProfile(proxyBridge, authBridge, scanBridge, authService, webLogger)
-        } else {
-            // 標準版（AppProxy非対応）
-
-            // AuthService
-            val authLogger = LogcatLogger("Auth")
-            authService = DefaultAuthService.create(applicationContext, authLogger)
-
-            // Bridge
-            val authBridge = AuthBridge(webView, this, lifecycleScope, authService)
-            val scanBridge = ScanBridge()
-
-            // WebViewProfile
-            webViewProfile = DefaultWebViewProfile(authBridge, scanBridge)
-        }
-
-        // WebView設定を実行
-        webViewProfile.configure(webView)
+        // WebViewProfile
+        webViewProfile = DefaultWebViewProfile(authBridge, scanBridge)
     }
 
     /**
-     * AppProxy認証を行ったのち、Webサイトを開く
+     * AppProxy対応版サービスを初期化
      */
-    private suspend fun loadWebAfterAuth() {
+    private suspend fun initProxyServices() {
+        // AuthService
+        val authLogger = LogcatLogger("Auth")
+        authService = ProxyAuthService.create(applicationContext, authLogger)
+
+        // Bridge
+        val proxyBridge = ProxyBridge(webView, lifecycleScope, authService)
+        val authBridge = AuthBridge(webView, this, lifecycleScope, authService)
+        val scanBridge = ScanBridge()
+
+        // WebViewProfile
+        val webLogger = LogcatLogger("Web")
+        webViewProfile = ProxyWebViewProfile(proxyBridge, authBridge, scanBridge, authService, webLogger)
+    }
+
+    /**
+     * Webサイトを読み込む
+     */
+    private suspend fun loadWebSite() {
         // 読込中画面を表示
         showLoadingLayout()
 
-        // サインイン
-        val signInResult = authService.signIn(AppConfig.AuthScope.Graph, this)
+        // 準備
+        val prepareResult = webViewProfile.prepareToOpen(this)
 
-        when (signInResult) {
-            is SignInResult.Success -> {
-                // Web画面へ進む
-                loadWeb()
-            }
+        // Webサイトを開いて表示
+        if (prepareResult is PrepareResult.Success) {
+            webViewProfile.openWebsite(webView)
+            showWebLayout()
+            return
+        }
 
-            is SignInResult.Failure.MsSignInFailed -> {
-                // 再試行画面へ進む
-                showDialog(
-                    "サインインエラー",
-                    "サインインに失敗しました。再度お試しください。"
-                )
-                showRetryLayout(false)
-                return
-            }
+        // サインインエラーを表示
+        if (prepareResult is PrepareResult.Failure.SignInFailed) {
+            when (prepareResult.signInResult) {
+                // MSサインインエラー
+                is SignInResult.Failure.MsSignInFailed -> {
+                    showDialog(
+                        "サインインエラー",
+                        "サインインに失敗しました。再度お試しください。"
+                    )
+                    showRetryLayout(false)
+                }
 
-            is SignInResult.Failure.MamCheckTimeout -> {
-                // 再試行画面へ進む
-                showDialog(
-                    "アクセス権限確認エラー",
-                    "アクセス権限の確認中にタイムアウトが発生しました。再度お試しください。"
-                )
-                showRetryLayout(true)
-            }
+                // IntuneMAM登録完了確認タイムアウト
+                is SignInResult.Failure.MamCheckTimeout -> {
+                    showDialog(
+                        "アクセス権限確認エラー",
+                        "アクセス権限の確認中にタイムアウトが発生しました。再度お試しください。"
+                    )
+                    showRetryLayout(true)
+                }
 
-            is SignInResult.Failure.ProxyAuthFailed -> {
-                // 再試行画面へ進む
-                showDialog(
-                    "アクセス権限確認エラー",
-                    "アクセス権限がありません。アプリケーション管理者にお問い合わせいただくか、別のアカウントをご利用ください。"
-                )
-                showRetryLayout(true)
+                // AppProxy認証エラー
+                is SignInResult.Failure.ProxyAuthFailed -> {
+                    showDialog(
+                        "アクセス権限確認エラー",
+                        "アクセス権限がありません。アプリケーション管理者にお問い合わせいただくか、別のアカウントをご利用ください。"
+                    )
+                    showRetryLayout(true)
+                }
             }
         }
-    }
-
-    /**
-     * Webサイトを開く
-     */
-    private fun loadWeb() {
-        webViewProfile.load(webView)
-        showWebLayout()
     }
 
     /**
