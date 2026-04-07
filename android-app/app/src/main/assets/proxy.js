@@ -51,6 +51,17 @@
   };
 
   /**
+   * 絶対URLに変換
+   */
+  const toAbsoluteUrl = (url) => {
+    try {
+      return new URL(url, window.location.href).href;
+    } catch {
+      return "";
+    }
+  };
+
+  /**
    * トークン付与済みマークのヘッダー名
    * - webView.shouldInterceptRequestとの重複実行を回避
    */
@@ -65,7 +76,7 @@
     const newOptions = options ?? {};
 
     let token = undefined;
-    if (bridge.isProxyUrl(url)) {
+    if (bridge.isProxyUrl(toAbsoluteUrl(url))) {
       token = await acquireProxyToken();
     }
 
@@ -99,7 +110,7 @@
 
   XMLHttpRequest.prototype.send = function (data) {
     let token = undefined;
-    if (bridge.isProxyUrl(url)) {
+    if (bridge.isProxyUrl(toAbsoluteUrl(this._requestInfo.url))) {
       token = bridge.acquireProxyTokenBlocking();
     }
 

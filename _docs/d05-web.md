@@ -66,7 +66,7 @@ window.AndroidAuth.signOut
 
 `@JavascriptInterface`で公開する関数は、suspend形式にできず、非同期的に戻り値を返せません。
 
-この制約を回避するため、Bridgeの内部で非同期処理を行う（suspend形式の関数を使う）場合は、コールバックベースで戻り値を橋渡しします。その上でJavaScript側の関数は、Promise形式の非同期関数として作成します。
+そのためBridgeの内部で非同期処理を行う（suspend形式の関数を使う）場合は、コールバックベースで戻り値を橋渡しします。その上でJavaScript側の関数は、Promise形式の非同期関数として作成します。
 
 **WebViewへの適用について**
 
