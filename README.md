@@ -14,7 +14,7 @@
 
 AppProxyの条件付きアクセスをクリアしてWebサイトにアクセスできるAndroid WebViewアプリのサンプルです。
 
-詳細は[開発ガイド](./_docs/)をご覧ください。
+開発ガイドは[こちら](./_docs/README.md)
 
 ## App Proxyアクセストークン付与
 
