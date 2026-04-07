@@ -55,7 +55,7 @@ class ProxyAuthService private constructor(
      */
     override suspend fun signIn(signInScope: String, activity: Activity): SignInResult {
         // MSサインイン
-        val msSignInResult = msAuthenticator.signIn(signInScope, activity)
+        val msSignInResult = msAuthenticator.signIn(signInScope, activity, false)
 
         if (msSignInResult is AuthResult.Failure) {
             return SignInResult.Failure.MsSignInFailed(msSignInResult)

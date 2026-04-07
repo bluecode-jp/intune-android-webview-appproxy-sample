@@ -17,6 +17,7 @@ import com.microsoft.identity.client.IPublicClientApplication.ISingleAccountAppl
 import com.microsoft.identity.client.ISingleAccountPublicClientApplication
 import com.microsoft.identity.client.ISingleAccountPublicClientApplication.CurrentAccountCallback
 import com.microsoft.identity.client.ISingleAccountPublicClientApplication.SignOutCallback
+import com.microsoft.identity.client.Prompt
 import com.microsoft.identity.client.PublicClientApplication
 import com.microsoft.identity.client.SignInParameters
 import com.microsoft.identity.client.SilentAuthenticationCallback
@@ -146,12 +147,18 @@ class MsAuthenticator private constructor(
     /**
      * 画面操作でサインイン
      */
-    private suspend fun signInInteractive(scope: String, activity: Activity): AuthResult {
+    private suspend fun signInInteractive(scope: String, activity: Activity, forceLogin: Boolean): AuthResult {
         return suspendCancellableCoroutine { continuation ->
             msalApp.signIn(
                 SignInParameters.builder()
                     .withActivity(activity)
                     .withScopes(listOf(scope))
+                    .apply {
+                        // forceLogin = true の場合は、パスワード入力を必須にする
+                        if (forceLogin) {
+                            withPrompt(Prompt.LOGIN)
+                        }
+                    }
                     .withCallback(object : AuthenticationCallback {
                         override fun onSuccess(authenticationResult: IAuthenticationResult?) {
                             if (authenticationResult != null) {
@@ -182,13 +189,13 @@ class MsAuthenticator private constructor(
     /**
      * サインイン
      */
-    suspend fun signIn(scope: String, activity: Activity): AuthResult {
+    suspend fun signIn(scope: String, activity: Activity, forceLogin: Boolean): AuthResult {
         val silentResult = acquireAuthSilent(scope)
         if (silentResult is AuthResult.Success) {
             return silentResult
         }
 
-        return signInInteractive(scope, activity)
+        return signInInteractive(scope, activity, forceLogin)
     }
 
     /**

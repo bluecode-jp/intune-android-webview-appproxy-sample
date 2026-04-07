@@ -36,7 +36,7 @@ class DefaultAuthService private constructor(
      */
     override suspend fun signIn(signInScope: String, activity: Activity): SignInResult {
         // MSサインイン
-        val msSignInResult = msAuthenticator.signIn(signInScope, activity)
+        val msSignInResult = msAuthenticator.signIn(signInScope, activity, true)
 
         return when (msSignInResult) {
             is AuthResult.Success -> SignInResult.Success
